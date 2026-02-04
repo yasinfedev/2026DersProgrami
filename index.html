@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Konya Şehir Hastanesi Acil Tıp Kliniği 2025-2026 Eğitim Dönemi Programı</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <style>
+    :root { --r: 18px; }
+    body { background:#0b1220; color:#fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    .glass{
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: var(--r);
+    }
+    .muted{ color: rgba(255,255,255,0.72); }
+    .tiny{ font-size: .92rem; }
+    .timer{ font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+    .badge-soft{
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .table thead th{
+      position: sticky; top: 0;
+      background: rgba(11,18,32,0.98);
+      z-index: 2;
+    }
+    .table{ --bs-table-bg: transparent; --bs-table-striped-bg: rgba(255,255,255,0.04); }
+    .today-row{ outline: 2px solid rgba(13,110,253,0.55); outline-offset: -2px; background: rgba(13,110,253,0.10)!important; }
+    .next-day-row{ background: rgba(25,135,84,0.14)!important; }
+    .pill{
+      display:inline-flex; gap:.5rem; align-items:center;
+      padding:.25rem .6rem; border-radius:999px;
+      border:1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      font-size:.9rem;
+    }
+    .mono{ font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4 py-md-5 wrap">
+
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-3">
+      <div>
+        <h1 class="h3 mb-1">Konya Şehir Hastanesi Acil Tıp Kliniği 2025-2026 Dönemi Eğitim Programı</h1>
+        <h1 class="h3 mb-1"><b>Tasarım ve Kodlama:</b>Uzm.Dr.Yasin YILDIZ</h1>
+        <div class="muted tiny">Zaman dilimi: Europe/Istanbul • Ders günü başlangıcı: <strong>10:00</strong></div>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <span class="badge badge-soft rounded-pill px-3 py-2">
+          <span class="muted">Şimdi:</span>
+          <span id="nowText" class="ms-1 mono">—</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="glass p-3 p-md-4 mb-4">
+      <div class="row g-3 align-items-stretch">
+        <div class="col-12 col-lg-7">
+          <div class="d-flex flex-column h-100">
+            <div class="muted tiny mb-1">Sıradaki ders günü</div>
+            <div class="d-flex flex-wrap align-items-end gap-2">
+              <div id="nextDayLabel" class="h4 mb-0">—</div>
+              <div class="muted">•</div>
+              <div id="nextDayTimeText" class="muted">—</div>
+            </div>
+
+            <div class="mt-3">
+              <div class="muted tiny mb-1">Geri sayım (10:00’a)</div>
+              <div id="countdown" class="display-6 timer mb-0">--:--:--</div>
+              <div class="muted tiny mt-2" id="countdownHint">—</div>
+            </div>
+
+            <div class="mt-3 d-flex flex-wrap gap-2">
+              <span class="pill"><span class="muted">O gün toplam oturum:</span> <strong id="sessionCount">0</strong></span>
+              <span class="pill"><span class="muted">Salon/Grup:</span> <strong id="roomSummary">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-lg-5">
+          <div class="glass p-3 h-100">
+            <div class="muted tiny mb-2">Sıradaki günün ilk satırı</div>
+            <div id="heroLine" class="d-grid gap-2">
+              <div class="d-flex justify-content-between"><span class="muted">Saat</span><strong id="hTime">—</strong></div>
+              <div class="d-flex justify-content-between"><span class="muted">Konu</span><strong id="hTopic" class="text-end" style="max-width:65%;">—</strong></div>
+              <div class="d-flex justify-content-between"><span class="muted">Moderatör</span><strong id="hMod">—</strong></div>
+              <div class="d-flex justify-content-between"><span class="muted">Salon/Grup</span><strong id="hRoom">—</strong></div>
+            </div>
+            <hr class="border-light border-opacity-10 my-3">
+            <div class="muted tiny">
+              Mantık: Eğitim planındaki <em>bir sonraki ders günü</em> seçilir ve her zaman <strong>10:00</strong> başlangıcına geri sayılır.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass p-3 p-md-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+        <div>
+          <div class="h5 mb-0">Sıradaki Günün Programı</div>
+          <div class="muted tiny" id="nextDaySub">—</div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-outline-light" id="scrollToNextBtn">Sıradaki güne git</button>
+          <button class="btn btn-sm btn-outline-light" id="scrollToTodayBtn">Bugüne git</button>
+        </div>
+      </div>
+
+      <div id="nextDaySchedule" class="d-grid gap-2 mb-4"></div>
+
+      <div class="h6 mb-2">Tüm Program</div>
+      <div class="table-responsive" style="max-height: 55vh;">
+        <table class="table table-striped table-hover align-middle mb-0" id="planTable">
+          <thead>
+            <tr>
+              <th scope="col" class="text-nowrap">Tarih</th>
+              <th scope="col" class="text-nowrap">Saat</th>
+              <th scope="col">Konu</th>
+              <th scope="col" class="text-nowrap">Konuşmacı</th>
+              <th scope="col" class="text-nowrap">Moderatör</th>
+              <th scope="col" class="text-nowrap">Grup / Salon</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="muted tiny mt-3">
+        Not: Bu sayfada tarih/saat hesabı <strong>Europe/Istanbul (+03:00)</strong> üzerinden yapılır.
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================
+    // 1) VERİ (DOCX'ten)
+    // =========================
+    // Alanlar: date, time, topic, speaker, moderator, room
+    // Saat yazımı dokümandaki gibi korunmuştur.
+    const sessions = [
+      // 08.10.2025 (açılış günü) — dokümanda 09:30-10:00 / 10:00-11:00 / 11:00-12:00
+      { date:"2025-10-08", time:"09:30-10:00", topic:"Açılış ve Eğitim Dönemi Tanıtımı", speaker:"Prof. Dr. Mehmet GÜL", moderator:"—", room:"Tüm Gruplar – Konf. Salonu" },
+      { date:"2025-10-08", time:"10:00-11:00", topic:"Klavuz: 2023 AHA Resüsitasyon Kılavuzu", speaker:"Dr. Muhammed Sadettin İPEK", moderator:"—", room:"Tüm Gruplar – Konf. Salonu" },
+      { date:"2025-10-08", time:"11:00-12:00", topic:"Radyoloji: Kranioserebral Travma", speaker:"Uzm. Dr. N. Karakuş KENAN", moderator:"Prof. Dr. Mehmet GÜL", room:"Tüm Gruplar – Konf. Salonu" },
+
+      // 15.10.2025
+      { date:"2025-10-15", time:"10:00-11:00", topic:"Seminer: Şok Tipleri ve Acil Tedavi Yaklaşımları", speaker:"Dr. Naim Hikmet KALKAN", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Grup III-IV - Seminer Odası" },
+      { date:"2025-10-15", time:"11:00-12:00", topic:"İnvaziv Girişimler: Cerrahi Havayolu Girişimleri, Trakeostomi", speaker:"Uzm. Dr. Berke YILDIRIM", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Grup III-IV - Seminer Odası" },
+      { date:"2025-10-15", time:"10:00-12:00", topic:"EKG: Genel Ritim ve Aks Değerlendirme", speaker:"Uzm. Dr. Yasin YILDIZ", moderator:"Uzm. Dr. Yasin YILDIZ", room:"Grup I-II - DİNAMO" },
+
+      // 22.10.2025
+      { date:"2025-10-22", time:"10:00-11:30", topic:"EKG: Genel Bilgiler", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-10-22", time:"11:30-12:00", topic:"Literatür", speaker:"Dr. Ayşe GÖKSU", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 05.11.2025
+      { date:"2025-11-05", time:"10:00-11:00", topic:"Seminer: Akut Akciğer Ödemi (Kardiyojenik)", speaker:"Dr. Harun SANDAL", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-11-05", time:"11:00-12:00", topic:"USG: USG Fiziği ve Cihaz Özellikleri", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 12.11.2025
+      { date:"2025-11-12", time:"10:00-11:00", topic:"EKG: Aritmiler", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-11-12", time:"11:00-12:00", topic:"Seminer: Göğüs Ağrısı Ayırıcı Tanı ve Acil Tedavi Yaklaşımları", speaker:"Dr. Hüseyin ÖZENÇ", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 19.11.2025
+      { date:"2025-11-19", time:"10:00-11:00", topic:"EKG: Geniş QRS’li Taşikardi Ayırıcı Tanı", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-11-19", time:"11:00-12:00", topic:"Radyoloji: Spinal Travma", speaker:"Uzm. Dr. O. Lütfi DEMİRCİ", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 26.11.2025 (paralel gruplar)
+      { date:"2025-11-26", time:"10:00-11:00", topic:"İnvaziv Girişimler: REBOA", speaker:"Uzm. Dr. Mesut YILDIZ", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+      { date:"2025-11-26", time:"11:00-12:00", topic:"USG: Kardiyak Arrest USG", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+      { date:"2025-11-26", time:"10:00-11:00", topic:"İnvaziv Girişimler: Damar Yolu, Santral Yol, İO, AKG, Arter Line", speaker:"Uzm. Dr. Hilal ÇIRALIOĞLU", moderator:"Prof. Dr. M. Gökhan TURTAY", room:"Grup I-II - DİNAMO" },
+      { date:"2025-11-26", time:"11:00-12:00", topic:"İnvaziv Girişimler: ECMO", speaker:"Prof. Dr. M. Gökhan TURTAY", moderator:"Prof. Dr. M. Gökhan TURTAY", room:"Grup I-II - DİNAMO" },
+
+      // 03.12.2025
+      { date:"2025-12-03", time:"10:00-10:40", topic:"Seminer: Toksidromlar, Antidotlar", speaker:"Dr. Kaya Alp SONKAYA", moderator:"Prof. Dr. Mehmet GÜL", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-12-03", time:"10:40-11:20", topic:"Seminer: Alkol Zehirlenmeleri ve Acil Yaklaşımlar", speaker:"Dr. Feriza Nur BABAYİĞİT", moderator:"Prof. Dr. Mehmet GÜL", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2025-12-03", time:"11:30-12:00", topic:"Literatür", speaker:"Dr. Cumali DELİGÖZ", moderator:"Prof. Dr. Mehmet GÜL", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 10.12.2025
+      { date:"2025-12-10", time:"10:00-12:00", topic:"Seminer: Acil Servis’te EKO Kullanımı", speaker:"Uzm. Dr. Ömer JARADAT", moderator:"Uzm. Dr. Ömer JARADAT", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 17.12.2025 (iki paralel program)
+      { date:"2025-12-17", time:"10:00-12:00", topic:"Simülasyon: Temel (TYD) ve (İYD) İleri Yaşam Desteği (Erişkin ve Pediatrik)", speaker:"Doç. Dr. S. Göknil ARI", moderator:"Doç. Dr. S. Göknil ARI", room:"Grup I-II - Sağlık Md. Eğitim Simülasyon Mrk" },
+      { date:"2025-12-17", time:"10:00-11:00", topic:"EKG: Dar QRS Taşikardi EKG Bulguları", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+      { date:"2025-12-17", time:"11:00-12:00", topic:"EKG: Geniş QRS Taşikardi EKG Bulguları", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+
+      // 24.12.2025
+      { date:"2025-12-24", time:"10:00-12:00", topic:"Tıp Hukuku: Yükümlülüklerimiz, Malpraktisten Korunma, Acil Serviste Adli Rapor", speaker:"Uzm. Dr. Süleyman ÖZCAN", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 31.12.2025
+      { date:"2025-12-31", time:"10:00-12:00", topic:"Seminer: Noninvaziv ve İnvaziv Mekanik Ventilasyon Uygulamaları", speaker:"Doç. Dr. Korhan KOLLU", moderator:"Prof. Dr. Mehmet GÜL", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 07.01.2026
+      { date:"2026-01-07", time:"10:00-11:00", topic:"Klavuz: 2022 AHA Kalp Yetmezliği Kılavuzu", speaker:"Uzm. Dr. Havva Serin YİĞİT", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-01-07", time:"11:00-12:00", topic:"Radyoloji: Künt ve Penetran Abdominal Travmalar", speaker:"Uzm. Dr. Abidin BARAN", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 14.01.2026 (paralel)
+      { date:"2026-01-14", time:"10:00-11:00", topic:"USG: Hepatobiliyer ve Renal USG", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-01-14", time:"11:00-12:00", topic:"USG: USG Eşliğinde Sinir Blokları", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-01-14", time:"10:00-11:00", topic:"İnvaziv Girişimler: Mesane Sonda, Sistofix", speaker:"Uzm. Dr. Berke YILDIRIM", moderator:"Dr. Öğr. Üyesi E. Fatih VİŞNECİ", room:"Grup I-II - DİNAMO" },
+      { date:"2026-01-14", time:"11:00-12:00", topic:"EKG: Akut Koroner Sendrom EKG Bulguları", speaker:"Uzm. Dr. Yasin YILDIZ", moderator:"Dr. Öğr. Üyesi E. Fatih VİŞNECİ", room:"Grup I-II - DİNAMO" },
+
+      // 21.01.2026
+      { date:"2026-01-21", time:"10:00-11:00", topic:"Seminer: Multiple Travma", speaker:"Prof. Dr. Mehmet GÜL", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-01-21", time:"11:00-12:00", topic:"Seminer: Toraks Travması", speaker:"Doç. Dr. Demet ACAR", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 28.01.2026
+      { date:"2026-01-28", time:"10:00-11:00", topic:"Seminer: Abdominal Travma", speaker:"Dr. Öğr. Üyesi E. Fatih VİŞNECİ", moderator:"Doç. Dr. S. Göknil ARI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-01-28", time:"11:00-12:00", topic:"Seminer: Pelvik Travma", speaker:"Uzm. Dr. Burak POLAT", moderator:"Doç. Dr. S. Göknil ARI", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 04.02.2026
+      { date:"2026-02-04", time:"10:00-11:00", topic:"Klavuz: 2019 ESC Akut PTE Kılavuzu", speaker:"Uzm. Dr. Mustafa GÜLPEMBE", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-02-04", time:"11:00-12:00", topic:"Radyoloji: Künt ve Penetran Göğüs Travmaları", speaker:"Uzm. Dr. Emine DOĞAN", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 11.02.2026 (paralel)
+      { date:"2026-02-11", time:"10:00-12:00", topic:"İnvaziv Girişimler: Hızlı Seri Entübasyon", speaker:"Uzm. Dr. Yavuz YILMAZ", moderator:"Uzm. Dr. Yavuz YILMAZ", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-02-11", time:"10:00-11:00", topic:"İnvaziv Girişimler: Alçı-Atel-Uygulamaları", speaker:"Uzm. Dr. Ayla MOLLAOĞLU", moderator:"Uzm. Dr. Ayla MOLLAOĞLU", room:"Grup I-II - DİNAMO" },
+      { date:"2026-02-11", time:"11:00-12:00", topic:"İnvaziv Girişimler: Sedasyon ve Analjezi", speaker:"Uzm. Dr. Nurser MUTLU", moderator:"Uzm. Dr. Ayla MOLLAOĞLU", room:"Grup I-II - DİNAMO" },
+
+      // 18.02.2026
+      { date:"2026-02-18", time:"10:00-12:00", topic:"Seminer: Akciğer hastalıklarında Radyolojik Yaklaşımlar", speaker:"Prof. Dr. Ercan KURTİPEK", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 25.02.2026
+      { date:"2026-02-25", time:"10:00-11:00", topic:"Seminer: Sepsis ve Septik Şok Yönetiminde Güncel Yaklaşımlar", speaker:"Uzm. Dr. M. Önder GÖNEN", moderator:"—", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-02-25", time:"11:00-12:00", topic:"Seminer: Deliryum ve Ajitasyon Yönetimi", speaker:"Dr. Öğr. Üy. E. Fatih VİŞNECİ", moderator:"—", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 04.03.2026
+      { date:"2026-03-04", time:"10:00-11:00", topic:"Seminer: Bilimsel Makale Yazımı", speaker:"Doç. Dr. S. Göknil ARI", moderator:"Doç. Dr. S. Göknil ARI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-03-04", time:"11:00-12:00", topic:"Seminer: Bildiri Hazırlama", speaker:"Doç. Dr. Ramazan KÖYLÜ", moderator:"Doç. Dr. S. Göknil ARI", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 11.03.2026 (paralel)
+      { date:"2026-03-11", time:"10:00-12:00", topic:"EKG: Dal Blokları, Hipertrofiler, Atrial Genişleme EKG Bulguları", speaker:"Uzm. Dr. Yasin YILDIZ", moderator:"Uzm. Dr. Yasin YILDIZ", room:"Grup I-II - DİNAMO" },
+      { date:"2026-03-11", time:"10:00-11:00", topic:"USG: Kardiyak USG", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-03-11", time:"11:00-12:00", topic:"USG: Doppler USG (Büyük Damarlar + DVT)", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Uzm. Dr. A. Müminat ÇAP", room:"Grup III-IV - Seminer Odası" },
+
+      // 18.03.2026
+      { date:"2026-03-18", time:"10:00-12:00", topic:"Tıp Hukuku: Acil Serviste Konsültasyon / Sevk / İdari Problemler / Re’sen Yatırma", speaker:"Uzm. Dr. Mustafa KARABULUT", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-03-18", time:"13:30-15:30", topic:"Tıp Hukuku: Acil Müdahale Girişimsel İşlemler / Beyaz Kod / Triyaj", speaker:"Uzm. Dr. Vehbi ÖZAYDIN", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 25.03.2026 (paralel)
+      { date:"2026-03-25", time:"10:00-11:00", topic:"İnvaziv Girişimler: Sütür Teknikleri", speaker:"Dr. Ahmet GÜMÜŞ", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Grup I-II - DİNAMO" },
+      { date:"2026-03-25", time:"11:00-12:00", topic:"İnvaziv Girişimler: Kanama Durdurma Yöntemleri", speaker:"Dr. Hakkı YÜCE", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Grup I-II - DİNAMO" },
+      { date:"2026-03-25", time:"10:00-11:00", topic:"USG: Kritik Hastada Volüm Değerlendirmesi", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-03-25", time:"11:00-12:00", topic:"USG: Pulmoner Tromboemboli’de USG", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+
+      // 01.04.2026
+      { date:"2026-04-01", time:"10:00-11:00", topic:"Klavuz: 2023 ESC AKS Kılavuzu", speaker:"Uzm. Dr. A. Müminat ÇAP", moderator:"Doç. Dr. Ramazan KÖYLÜ", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-04-01", time:"11:00-12:00", topic:"Radyoloji: Acil Yumuşak Doku Durumları", speaker:"Uzm. Dr. Yavuz YILMAZ", moderator:"Doç. Dr. Ramazan KÖYLÜ", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 08.04.2026
+      { date:"2026-04-08", time:"10:00-11:00", topic:"Seminer: İmmün Onkolojik Aciller (CAR-T, İmmün Checkpoint inhibitör...)", speaker:"Uz. Dr. S. Özlem ÇELİKDELEN", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-04-08", time:"11:00-12:00", topic:"Seminer: Travma Dışı Masif Kanama Kontrolü (GI, postpartum vb.)", speaker:"Uzm. Dr. Abdulaziz DOĞAN", moderator:"Doç. Dr. Demet ACAR", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 15.04.2026
+      { date:"2026-04-15", time:"10:00-12:00", topic:"Tıp Hukuku: Uzman-Asistan / Hekim-Hemşire / Mevzuat / DMK ve Tayin Süreci", speaker:"Uzm. Dr. Süleyman ÖZCAN", moderator:"Doç. Dr. S. Göknil ARI", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-04-15", time:"13:30-15:30", topic:"Adli Tıp: Hekimin Hukuki Sorumluluğu ve Malpraktis", speaker:"Uzm. Dr. Zekeriya TATAROĞLU", moderator:"Uzm. Dr. M. Salman GÖKOĞLU", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 22.04.2026 (paralel)
+      { date:"2026-04-22", time:"10:00-11:00", topic:"İnvaziv: Yara Bakımı / Yara Kapatma / Apse Drenajı", speaker:"Uzm. Dr. Ayşe IŞIK", moderator:"Uzm. Dr. Ayşe IŞIK", room:"Grup I-II - DİNAMO" },
+      { date:"2026-04-22", time:"11:00-12:00", topic:"İnvaziv: Yanık Pansumanı ve Eskaratomi", speaker:"Uzm. Dr. Vahdet IŞIKOĞLU", moderator:"Uzm. Dr. Ayşe IŞIK", room:"Grup I-II - DİNAMO" },
+      { date:"2026-04-22", time:"10:00-11:00", topic:"USG: Akciğer USG", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+      { date:"2026-04-22", time:"11:00-12:00", topic:"USG: Şok’ta USG", speaker:"Doç. Dr. N. Belgin AKILLI", moderator:"Doç. Dr. N. Belgin AKILLI", room:"Grup III-IV - Seminer Odası" },
+
+      // 29.04.2026
+      { date:"2026-04-29", time:"10:00-12:00", topic:"Adli Tıp: Yaralanma ve Cinsel İstismar Vakalarına Yaklaşım", speaker:"Uzm. Dr. Zekeriya TATAROĞLU", moderator:"Uzm. Dr. M. Salman GÖKOĞLU / Dr. Öğr. Üy. E. Fatih VİŞNECİ", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-04-29", time:"13:30-15:30", topic:"Adli Tıp: Gözaltı Giriş-Çıkış Muayeneleri / İşkence Olguları / Ölü Muayenesi-Otopsi", speaker:"Uzm. Dr. Zekeriya TATAROĞLU", moderator:"Uzm. Dr. M. Salman GÖKOĞLU / Dr. Öğr. Üy. E. Fatih VİŞNECİ", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 20.05.2026
+      { date:"2026-05-20", time:"10:00-12:00", topic:"Radyoloji: Pelvik ve Asetabuler Kırıklar", speaker:"Uzm. Dr. Yavuz YILMAZ", moderator:"Doç. Dr. Ceren Ş. TANRIKULU", room:"Tüm Gruplar - Konf. Salonu" },
+
+      // 24.06.2026
+      { date:"2026-06-24", time:"10:00-11:00", topic:"Seminer: Acilde Yapay Zeka ve Karar Destek Sistemleri", speaker:"Dr. Tunay ARICI", moderator:"Uzm. Dr. Yasin YILDIZ", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-06-24", time:"11:00-12:00", topic:"Seminer: İklim Krizi ve Çevresel Faktörlere Bağlı Aciller", speaker:"Dr. Selva POÇAN", moderator:"Uzm. Dr. Yasin YILDIZ", room:"Tüm Gruplar - Konf. Salonu" },
+      { date:"2026-06-24", time:"—", topic:"Literatür", speaker:"Dr. Tuba ARSLAN", moderator:"Uzm. Dr. Yasin YILDIZ", room:"Tüm Gruplar - Konf. Salonu" }
+    ];
+
+    // =========================
+    // 2) ZAMAN / YARDIMCI FONKS
+    // =========================
+    const TZ_OFFSET = "+03:00";
+    const TZ_NAME = "Europe/Istanbul";
+    const DAY_START = "10:00"; // İstenen: dersler 10:00'da başlıyor
+
+    const $ = (id) => document.getElementById(id);
+    const pad2 = (n) => String(n).padStart(2,"0");
+
+    function nowInIstanbul(){
+      const dtf = new Intl.DateTimeFormat("en-CA", {
+        timeZone: TZ_NAME,
+        year:"numeric", month:"2-digit", day:"2-digit",
+        hour:"2-digit", minute:"2-digit", second:"2-digit",
+        hourCycle:"h23"
+      });
+      const parts = dtf.formatToParts(new Date());
+      const get = (t)=>parts.find(p=>p.type===t)?.value;
+      const iso = `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}${TZ_OFFSET}`;
+      return new Date(iso);
+    }
+
+    function fmtNowText(d){
+      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+    }
+
+    function dateKey(d){
+      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+    }
+
+    function buildDateTime(dateStr, timeStr){
+      // timeStr: "HH:MM"
+      return new Date(`${dateStr}T${timeStr}:00${TZ_OFFSET}`);
+    }
+
+    function formatCountdown(ms){
+      const total = Math.max(0, Math.floor(ms/1000));
+      const h = Math.floor(total/3600);
+      const m = Math.floor((total%3600)/60);
+      const s = total%60;
+      return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    }
+
+    function uniq(arr){ return [...new Set(arr)]; }
+
+    function getAllDates(){
+      return uniq(sessions.map(s=>s.date)).sort();
+    }
+
+    function findNextTrainingDay(now){
+      const today = dateKey(now);
+      const dates = getAllDates();
+
+      // Eğer bugün eğitim günü ve saat < 10:00 ise bugünü seç
+      const todayHas = dates.includes(today);
+      const todayStartDT = buildDateTime(today, DAY_START);
+
+      if (todayHas && now < todayStartDT) return today;
+
+      // Aksi halde bugünden sonraki ilk eğitim günü
+      for (const d of dates){
+        const dt = buildDateTime(d, DAY_START);
+        if (dt > now) return d;
+      }
+      // yoksa son gün
+      return dates[dates.length-1] || null;
+    }
+
+    function sessionsByDate(dateStr){
+      return sessions.filter(s=>s.date === dateStr);
+    }
+
+    function firstSessionOfDay(dateStr){
+      const day = sessionsByDate(dateStr);
+      return day[0] || null;
+    }
+
+    function renderDayScheduleCards(dateStr){
+      const list = $("nextDaySchedule");
+      list.innerHTML = "";
+      const day = sessionsByDate(dateStr);
+
+      if (!day.length){
+        list.innerHTML = `<div class="muted">Bu tarih için program bulunamadı.</div>`;
+        return;
+      }
+
+      day.forEach((s, i)=>{
+        const card = document.createElement("div");
+        card.className = "glass p-3";
+        card.innerHTML = `
+          <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+            <div>
+              <div class="muted tiny">Oturum</div>
+              <div class="h6 mb-1">${s.time || "—"}</div>
+              <div class="mb-2">${s.topic || "—"}</div>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="pill"><span class="muted">Konuşmacı:</span> <strong>${s.speaker || "—"}</strong></span>
+                <span class="pill"><span class="muted">Moderatör:</span> <strong>${s.moderator || "—"}</strong></span>
+              </div>
+            </div>
+            <div class="text-md-end">
+              <div class="muted tiny">Grup / Salon</div>
+              <div class="h6 mb-0">${s.room || "—"}</div>
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderTable(){
+      const tbody = $("tableBody");
+      tbody.innerHTML = "";
+
+      // sort by date then time (rough)
+      const sorted = [...sessions].sort((a,b)=>{
+        if (a.date !== b.date) return a.date.localeCompare(b.date);
+        return (a.time||"").localeCompare(b.time||"");
+      });
+
+      for (const s of sorted){
+        const tr = document.createElement("tr");
+        tr.dataset.date = s.date;
+        tr.innerHTML = `
+          <td class="text-nowrap mono">${s.date}</td>
+          <td class="text-nowrap mono">${s.time || "—"}</td>
+          <td>${s.topic || "—"}</td>
+          <td class="text-nowrap">${s.speaker || "—"}</td>
+          <td class="text-nowrap">${s.moderator || "—"}</td>
+          <td class="text-nowrap">${s.room || "—"}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function summarizeRooms(daySessions){
+      const rooms = uniq(daySessions.map(s=>s.room).filter(Boolean));
+      if (!rooms.length) return "—";
+      // kısa özet (en fazla 2 + ...)
+      if (rooms.length <= 2) return rooms.join(" • ");
+      return `${rooms.slice(0,2).join(" • ")} • +${rooms.length-2}`;
+    }
+
+    function updateUI(){
+      const now = nowInIstanbul();
+      $("nowText").textContent = fmtNowText(now);
+
+      const today = dateKey(now);
+      const nextDay = findNextTrainingDay(now);
+      if (!nextDay){
+        $("nextDayLabel").textContent = "Program yok";
+        return;
+      }
+
+      // row highlight
+      document.querySelectorAll("#planTable tbody tr").forEach(tr=>{
+        tr.classList.remove("today-row","next-day-row");
+      });
+      document.querySelectorAll(`#planTable tbody tr[data-date="${today}"]`).forEach(tr=>tr.classList.add("today-row"));
+      document.querySelectorAll(`#planTable tbody tr[data-date="${nextDay}"]`).forEach(tr=>tr.classList.add("next-day-row"));
+
+      const startDT = buildDateTime(nextDay, DAY_START);
+
+      $("nextDayLabel").textContent = nextDay;
+      $("nextDayTimeText").textContent = `Başlangıç: ${DAY_START} • (Europe/Istanbul)`;
+
+      const remaining = startDT.getTime() - now.getTime();
+      $("countdown").textContent = formatCountdown(remaining);
+
+      // hint
+      if (nextDay === today && now < startDT){
+        $("countdownHint").textContent = "Bugün eğitim günü — 10:00 başlangıcına geri sayılıyor.";
+      } else {
+        $("countdownHint").textContent = "Bir sonraki eğitim günü 10:00 başlangıcına geri sayılıyor.";
+      }
+
+      // next day details
+      const day = sessionsByDate(nextDay);
+      $("sessionCount").textContent = String(day.length);
+      $("roomSummary").textContent = summarizeRooms(day);
+
+      $("nextDaySub").textContent = `${nextDay} tarihli program`;
+
+      const hero = firstSessionOfDay(nextDay);
+      $("hTime").textContent = hero?.time || "—";
+      $("hTopic").textContent = hero?.topic || "—";
+      $("hMod").textContent = hero?.moderator || "—";
+      $("hRoom").textContent = hero?.room || "—";
+
+      renderDayScheduleCards(nextDay);
+    }
+
+    function scrollToDate(dateStr){
+      const row = document.querySelector(`#planTable tbody tr[data-date="${dateStr}"]`);
+      if (!row) return;
+      row.scrollIntoView({ behavior:"smooth", block:"center" });
+    }
+
+    // Init
+    renderTable();
+    updateUI();
+    setInterval(updateUI, 1000);
+
+    $("scrollToNextBtn").addEventListener("click", ()=>{
+      const now = nowInIstanbul();
+      const nextDay = findNextTrainingDay(now);
+      if (nextDay) scrollToDate(nextDay);
+    });
+
+    $("scrollToTodayBtn").addEventListener("click", ()=>{
+      const now = nowInIstanbul();
+      scrollToDate(dateKey(now));
+    });
+  </script>
+</body>
+</html>
